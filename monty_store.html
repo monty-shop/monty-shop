@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مونتي ستور | متجر حسابات السوشيال ميديا</title>
+    <meta name="description" content="أكبر متجر عربي لبيع حسابات السوشيال ميديا - تيك توك، إنستقرام، فيسبوك، يوتيوب، تويتر، سناب شات">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <!-- ===== FIREBASE SDK ===== -->
+    <script type="module">
+        // Firebase App
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js";
+
+        // Firebase Auth
+        import { 
+            getAuth, 
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            signInWithPopup,
+            GoogleAuthProvider,
+            FacebookAuthProvider,
+            onAuthStateChanged,
+            signOut,
+            updateProfile
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        // Firebase Firestore
+        import { 
+            getFirestore, 
+            collection, 
+            addDoc, 
+            serverTimestamp,
+            doc,
+            setDoc,
+            getDoc
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // Your Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyBGtv6o18E_EkSrqoXDrpQM5Hy-w3knxkY",
+            authDomain: "monty-shop-ea628.firebaseapp.com",
+            projectId: "monty-shop-ea628",
+            storageBucket: "monty-shop-ea628.firebasestorage.app",
+            messagingSenderId: "1050348179705",
+            appId: "1:1050348179705:web:b859fd790d501549755228",
+            measurementId: "G-PPX1YK2HC8"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // Expose to global scope
+        window.firebaseApp = app;
+        window.firebaseDb = db;
+        window.firebaseAuth = auth;
+        window.firebaseAnalytics = analytics;
+
+        // Auth functions
+        window.firebaseCreateUser = createUserWithEmailAndPassword;
+        window.firebaseSignIn = signInWithEmailAndPassword;
+        window.firebaseSignInPopup = signInWithPopup;
+        window.firebaseGoogleProvider = new GoogleAuthProvider();
+        window.firebaseFacebookProvider = new FacebookAuthProvider();
+        window.firebaseOnAuthStateChanged = onAuthStateChanged;
+        window.firebaseSignOut = signOut;
+        window.firebaseUpdateProfile = updateProfile;
+
+        // Firestore functions
+        window.firebaseAddDoc = addDoc;
+        window.firebaseCollection = collection;
+        window.firebaseServerTimestamp = serverTimestamp;
+        window.firebaseDoc = doc;
+        window.firebaseSetDoc = setDoc;
+        window.firebaseGetDoc = getDoc;
+
+        console.log('✅ Firebase initialized successfully!');
+    </script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#8b5cf6',
+                        accent: '#f59e0b',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                        card: '#1e293b',
+                    },
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        tajawal: ['Tajawal', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background: #020617;
+            color: #fff;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .animated-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #020617 0%, #0f172a 50%, #1e1b4b 100%);
+        }
+
+        .animated-bg::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, transparent 50%),
+                        radial-gradient(circle, rgba(139, 92, 246, 0.08) 0%, transparent 50%);
+            animation: float 25s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+
+        .particles {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px; height: 3px;
+            background: rgba(99, 102, 241, 0.5);
+            border-radius: 50%;
+            animation: particle-float 18s infinite;
+        }
+
+        @keyframes particle-float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .glass {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-8px) scale(1.01);
+            border-color: rgba(99, 102, 241, 0.4);
+            box-shadow: 0 20px 40px -10px rgba(99, 102, 241, 0.2);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-primary:hover::before { left: 100%; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(99, 102, 241, 0.35); }
+        .btn-primary:active { transform: translateY(0) scale(0.98); }
+
+        .btn-accent {
+            background: linear-gradient(135deg, #f59e0b, #f97316);
+            transition: all 0.3s ease;
+        }
+        .btn-accent:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(245, 158, 11, 0.35); }
+        .btn-accent:active { transform: translateY(0) scale(0.98); }
+
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            right: 0;
+            width: 0; height: 2px;
+            background: linear-gradient(90deg, #6366f1, #f59e0b);
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after { width: 100%; }
+
+        .stat-number {
+            background: linear-gradient(135deg, #6366f1, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+        }
+
+        .testimonial-card {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        .testimonial-card:hover { transform: translateY(-4px); border-color: rgba(99, 102, 241, 0.25); }
+
+        .faq-item {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            cursor: pointer;
+        }
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.4s ease;
+        }
+        .faq-item.active .faq-answer { max-height: 300px; padding-top: 0.75rem; }
+        .faq-item.active .faq-icon { transform: rotate(180deg); }
+
+        .whatsapp-float {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 1000;
+            animation: pulse-whatsapp 2.5s infinite;
+            width: 56px; height: 56px;
+        }
+
+        @keyframes pulse-whatsapp {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.6); }
+            50% { box-shadow: 0 0 0 18px rgba(37, 211, 102, 0); }
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #6366f1, #8b5cf6); border-radius: 4px; }
+
+        .mobile-menu {
+            transform: translateX(100%);
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .mobile-menu.active { transform: translateX(0); }
+
+        .hero-gradient {
+            background: radial-gradient(ellipse at top right, rgba(99, 102, 241, 0.25) 0%, transparent 55%),
+                        radial-gradient(ellipse at bottom left, rgba(139, 92, 246, 0.15) 0%, transparent 55%);
+        }
+
+        .offer-badge {
+            background: linear-gradient(135deg, #ef4444, #f97316);
+            animation: shimmer 3s infinite linear;
+            background-size: 200% auto;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .form-input {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+        .form-input:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+            outline: none;
+        }
+
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.4), transparent);
+        }
+
+        .glow { box-shadow: 0 0 40px rgba(99, 102, 241, 0.25); }
+
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(6px);
+        }
+
+        .modal-content { animation: modal-in 0.3s ease-out; }
+        @keyframes modal-in {
+            from { transform: scale(0.92); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .account-card {
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .account-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px -10px rgba(99, 102, 241, 0.25);
+        }
+
+        .platform-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            z-index: 10;
+        }
+
+        .account-stat {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.05);
+            font-size: 0.8rem;
+        }
+
+        .filter-btn {
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        .filter-btn.active {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border-color: transparent;
+        }
+        .filter-btn:not(.active):hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        @media (hover: none) {
+            .glass-card:hover { transform: none; }
+            .account-card:hover { transform: none; }
+        }
+
+        input, select, textarea { font-size: 16px; }
+
+        .bg-instagram { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+        .bg-tiktok { background: #000; }
+        .bg-facebook { background: #1877f2; }
+        .bg-youtube { background: #ff0000; }
+        .bg-twitter { background: #1da1f2; }
+        .bg-snapchat { background: #fffc00; color: #000; }
+
+        .filters-scroll {
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .filters-scroll::-webkit-scrollbar { display: none; }
+
+        .new-badge {
+            background: linear-gradient(135deg, #10b981, #059669);
+            animation: pulse-green 2s infinite;
+        }
+        @keyframes pulse-green {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+            50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+        }
+
+        .verified-badge { color: #3b82f6; }
+
+        .price-current {
+            background: linear-gradient(135deg, #f59e0b, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            z-index: 9999;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Loading spinner */
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top-color: #6366f1;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* User avatar in navbar */
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .user-avatar:hover { transform: scale(1.1); }
+
+        /* Auth modal */
+        .auth-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(10px);
+            z-index: 9998;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .auth-modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .auth-modal-content {
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.3s ease;
+        }
+        .auth-modal-overlay.active .auth-modal-content {
+            transform: scale(1) translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <div class="glass px-6 py-4 rounded-xl flex items-center gap-3 shadow-2xl">
+            <i id="toast-icon" class="fas fa-check-circle text-green-400 text-xl"></i>
+            <span id="toast-message" class="font-bold text-sm md:text-base"></span>
+        </div>
+    </div>
+
+    <!-- Auth Modal (Full Screen) -->
+    <div id="authModal" class="auth-modal-overlay">
+        <div class="auth-modal-content w-full max-w-md">
+            <div class="glass rounded-2xl p-6 md:p-8 relative">
+                <button onclick="closeAuthModal()" class="absolute top-4 left-4 text-gray-400 hover:text-white text-xl p-1">
+                    <i class="fas fa-times"></i>
+                </button>
+
+                <!-- Auth Tabs -->
+                <div class="flex mb-6 bg-white/5 rounded-xl p-1">
+                    <button onclick="switchAuthTab('login')" id="authLoginTab" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition bg-primary text-white">
+                        تسجيل الدخول
+                    </button>
+                    <button onclick="switchAuthTab('register')" id="authRegisterTab" class="flex-1 py-2.5 rounded-lg text-sm font-bold transition text-gray-400 hover:text-white">
+                        إنشاء حساب
+                    </button>
+                </div>
+
+                <!-- Login Form -->
+                <form id="authLoginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-user text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold">مرحباً بعودتك 👋</h3>
+                        <p class="text-gray-400 text-sm mt-1">سجل دخولك لإتمام طلباتك</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-2">البريد الإلكتروني</label>
+                        <input type="email" id="authLoginEmail" required 
+                               class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500" 
+                               placeholder="your@email.com">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-2">كلمة المرور</label>
+                        <input type="password" id="authLoginPassword" required 
+                               class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500" 
+                               placeholder="••••••••">
+                    </div>
+
+                    <button type="submit" id="authLoginBtn" class="btn-primary w-full py-3 rounded-xl text-white font-bold flex items-center justify-center gap-2">
+                        <span id="authLoginBtnText">تسجيل الدخول</span>
+                        <div id="authLoginSpinner" class="spinner hidden"></div>
+                    </button>
+                </form>
+
+                <!-- Register Form (Hidden by default) -->
+                <form id="authRegisterForm" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-accent to-orange-500 flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-user-plus text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold">إنشاء حساب جديد 🎉</h3>
+                        <p class="text-gray-400 text-sm mt-1">انضم إلى آلاف العملاء</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-2">الاسم الكامل</label>
+                        <input type="text" id="authRegisterName" required 
+                               class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500" 
+                               placeholder="محمد أحمد">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-2">البريد الإلكتروني</label>
+                        <input type="email" id="authRegisterEmail" required 
+                               class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500" 
+                               placeholder="your@email.com">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-2">كلمة المرور</label>
+                        <input type="password" id="authRegisterPassword" required minlength="6"
+                               class="form-input w-full px-4 py-3 rounded-xl text-white placeholder-gray-500" 
+                               placeholder="6 أحرف على الأقل">
+                    </div>
+
+                    <button type="submit" id="authRegisterBtn" class="btn-primary w-full py-3 rounded-xl text-white font-bold flex items-center justify-center gap-2">
+                        <span id="authRegisterBtnText">إنشاء حساب</span>
+                        <div id="authRegisterSpinner" class="spinner hidden"></div>
+                    </button>
+                </form>
+
+                <!-- Divider -->
+                <div class="flex items-center gap-3 my-6">
+                    <div class="flex-1 h-px bg-white/10"></div>
+                    <span class="text-gray-500 text-sm">أو</span>
+                    <div class="flex-1 h-px bg-white/10"></div>
+                </div>
+
+                <!-- Social Login -->
+                <div class="space-y-3">
+                    <button onclick="signInWithGoogle()" class="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 transition flex items-center justify-center gap-3 text-white font-bold border border-white/10">
+                        <i class="fab fa-google text-red-400 text-xl"></i>
+                        تسجيل الدخول بـ Google
+                    </button>
+
+                    <button onclick="signInWithFacebook()" class="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 transition flex items-center justify-center gap-3 text-white font-bold border border-white/10">
+                        <i class="fab fa-facebook-f text-blue-400 text-xl"></i>
+                        تسجيل الدخول بـ Facebook
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="animated-bg"></div>
+    <div class="particles" id="particles"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 md:h-20">
+                <div class="flex items-center gap-2 md:gap-3">
+                    <div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shrink-0">
+                        <i class="fas fa-store text-white text-lg md:text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg md:text-2xl font-bold font-tajawal gradient-text leading-tight">مونتي ستور</h1>
+                        <p class="text-[10px] md:text-xs text-gray-400 hidden sm:block">حسابات السوشيال ميديا</p>
+                    </div>
+                </div>
+
+                <div class="hidden md:flex items-center gap-6 lg:gap-8">
+                    <a href="#home" class="nav-link text-gray-300 hover:text-white font-medium text-sm">الرئيسية</a>
+                    <a href="#accounts" class="nav-link text-gray-300 hover:text-white font-medium text-sm">الحسابات</a>
+                    <a href="#popular" class="nav-link text-gray-300 hover:text-white font-medium text-sm">الأكثر مبيعًا</a>
+                    <a href="#offers" class="nav-link text-gray-300 hover:text-white font-medium text-sm">العروض</a>
+                    <a href="#faq" class="nav-link text-gray-300 hover:text-white font-medium text-sm">الأسئلة</a>
+                    <a href="#contact" class="nav-link text-gray-300 hover:text-white font-medium text-sm">تواصل</a>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <!-- Auth Buttons (shown when NOT logged in) -->
+                    <div id="navAuthButtons" class="hidden md:flex items-center gap-2">
+                        <button onclick="openAuthModal('login')" class="px-4 py-2 rounded-full text-white font-bold text-sm border border-white/20 hover:bg-white/10 transition">
+                            تسجيل الدخول
+                        </button>
+                        <button onclick="openAuthModal('register')" class="btn-primary px-4 py-2 rounded-full text-white font-bold text-sm">
+                            إنشاء حساب
+                        </button>
+                    </div>
+
+                    <!-- User Avatar (shown when logged in) -->
+                    <div id="navUserInfo" class="hidden items-center gap-3">
+                        <div class="user-avatar" id="navUserAvatar">👤</div>
+                        <div class="hidden lg:block">
+                            <p class="text-sm font-bold" id="navUserName">مستخدم</p>
+                            <p class="text-xs text-gray-400" id="navUserEmail">email@example.com</p>
+                        </div>
+                        <button onclick="handleLogout()" class="text-gray-400 hover:text-white transition p-2" title="تسجيل الخروج">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+
+                    <button class="md:hidden text-white text-xl p-2" id="mobile-menu-btn" aria-label="القائمة">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu fixed top-0 right-0 w-72 h-full bg-darker z-50 p-6 shadow-2xl" id="mobile-menu">
+        <div class="flex justify-between items-center mb-10">
+            <h2 class="text-xl font-bold gradient-text">القائمة</h2>
+            <button class="text-white text-2xl p-2" id="close-menu" aria-label="إغلاق">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="flex flex-col gap-1">
+            <a href="#home" class="text-gray-300 hover:text-white hover:bg-white/5 text-base font-medium transition p-3 rounded-xl">الرئيسية</a>
+            <a href="#accounts" class="text-gray-300 hover:text-white hover:bg-white/5 text-base font-medium transition p-3 rounded-xl">الحسابات</a>
+            <a href="#popular" class="text-gray-300 hover:text-white hover:bg-white/5 text-base font-medium transition p-3 rounded-xl">الأكثر مبيعًا</a>
+            <a href="#offers" class="text-gray-300 hover:text-white hover:bg-white/5 text-base font-medium transition p-3 rounded-xl">العروض الخاصة</a>
+            <a href="#faq" class="text-gray-300 hover:text-white hover:bg-white/5 text-base font-medium transition p-3 rounded-xl">الأسئلة الشائعة</a>
+            <a href="#contact" class="text-gray-300 hover:text-white hover:bg-white/5 text-base font-medium transition p-3 rounded-xl">تواصل معنا</a>
+
+            <!-- Mobile Auth Buttons -->
+            <div id="mobileAuthButtons" class="mt-4 pt-4 border-t border-white/10 space-y-2">
+                <button onclick="openAuthModal('login'); closeMobileMenu();" class="w-full py-3 rounded-xl text-white font-bold text-sm border border-white/20 hover:bg-white/10 transition">
+                    تسجيل الدخول
+                </button>
+                <button onclick="openAuthModal('register'); closeMobileMenu();" class="btn-primary w-full py-3 rounded-xl text-white font-bold text-sm">
+                    إنشاء حساب
+                </button>
+            </div>
+
+            <!-- Mobile User Info -->
+            <div id="mobileUserInfo" class="hidden mt-4 pt-4 border-t border-white/10">
+                <div class="flex items-center gap-3 p-3">
+                    <div class="user-avatar w-10 h-10 text-sm" id="mobileUserAvatar">👤</div>
+                    <div>
+                        <p class="font-bold text-sm" id="mobileUserName">مستخدم</p>
+                        <p class="text-xs text-gray-400" id="mobileUserEmail">email@example.com</p>
+                    </div>
+                </div>
+                <button onclick="handleLogout(); closeMobileMenu();" class="w-full py-3 rounded-xl text-red-400 font-bold text-sm border border-red-400/20 hover:bg-red-400/10 transition mt-2">
+                    <i class="fas fa-sign-out-alt ml-2"></i>
+                    تسجيل الخروج
+                </button>
+            </div>
+
+            <a href="https://wa.me/249902844751" target="_blank" class="btn-primary px-6 py-3 rounded-full text-white font-bold text-center mt-4 flex items-center justify-center gap-2">
+                <i class="fab fa-whatsapp"></i>
+                اشتري الآن
+            </a>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-[90vh] md:min-h-screen flex items-center pt-20 hero-gradient">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
+            <div class="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+                <div data-aos="fade-up" data-aos-duration="800">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full glass mb-4 md:mb-6">
+                        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                        <span class="text-xs md:text-sm text-gray-300">أكبر متجر حسابات في المنطقة</span>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-black font-tajawal leading-tight mb-4 md:mb-6">
+                        اشترِ حسابات<br>
+                        <span class="gradient-text">السوشيال ميديا</span><br>
+                        <span class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl">بثقة وأمان</span>
+                    </h1>
+
+                    <p class="text-base md:text-xl text-gray-400 mb-6 md:mb-8 leading-relaxed max-w-lg">
+                        حسابات جاهزة وموثقة لجميع المنصات: تيك توك، إنستقرام، فيسبوك، يوتيوب، تويتر، سناب شات. تسليم فوري وضمان كامل.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row gap-3 md:gap-4">
+                        <a href="#accounts" class="btn-primary px-6 md:px-8 py-3 md:py-4 rounded-full text-white font-bold text-base md:text-lg inline-flex items-center justify-center gap-2">
+                            <i class="fas fa-shopping-cart"></i>
+                            تصفح الحسابات
+                        </a>
+                        <a href="https://wa.me/249902844751" target="_blank" class="glass px-6 md:px-8 py-3 md:py-4 rounded-full text-white font-bold text-base md:text-lg hover:bg-white/10 transition inline-flex items-center justify-center gap-2">
+                            <i class="fab fa-whatsapp text-green-400"></i>
+                            تواصل عبر واتساب
+                        </a>
+                    </div>
+
+                    <div class="flex items-center gap-4 mt-8 md:mt-10">
+                        <div class="flex -space-x-2 space-x-reverse">
+                            <img src="https://i.pravatar.cc/150?img=1" alt="" class="w-9 h-9 md:w-11 md:h-11 rounded-full border-2 border-darker">
+                            <img src="https://i.pravatar.cc/150?img=2" alt="" class="w-9 h-9 md:w-11 md:h-11 rounded-full border-2 border-darker">
+                            <img src="https://i.pravatar.cc/150?img=3" alt="" class="w-9 h-9 md:w-11 md:h-11 rounded-full border-2 border-darker">
+                            <img src="https://i.pravatar.cc/150?img=4" alt="" class="w-9 h-9 md:w-11 md:h-11 rounded-full border-2 border-darker">
+                        </div>
+                        <div>
+                            <div class="flex text-yellow-400 text-xs md:text-sm">
+                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                            </div>
+                            <p class="text-gray-400 text-xs md:text-sm">+5,000 عميل راضٍ</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative" data-aos="fade-up" data-aos-delay="200" data-aos-duration="800">
+                    <div class="relative z-10 grid grid-cols-2 gap-3 md:gap-4">
+                        <div class="glass-card rounded-2xl p-4 md:p-6 text-center">
+                            <div class="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-instagram flex items-center justify-center mx-auto mb-2 md:mb-3">
+                                <i class="fab fa-instagram text-white text-xl md:text-2xl"></i>
+                            </div>
+                            <h3 class="font-bold text-sm md:text-base">إنستقرام</h3>
+                            <p class="text-xs text-gray-400 mt-1">حسابات متنوعة</p>
+                        </div>
+                        <div class="glass-card rounded-2xl p-4 md:p-6 text-center">
+                            <div class="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-tiktok flex items-center justify-center mx-auto mb-2 md:mb-3">
+                                <i class="fab fa-tiktok text-white text-xl md:text-2xl"></i>
+                            </div>
+                            <h3 class="font-bold text-sm md:text-base">تيك توك</h3>
+                            <p class="text-xs text-gray-400 mt-1">فيروسية وجاهزة</p>
+                        </div>
+                        <div class="glass-card rounded-2xl p-4 md:p-6 text-center">
+                            <div class="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-youtube flex items-center justify-center mx-auto mb-2 md:mb-3">
+                                <i class="fab fa-youtube text-white text-xl md:text-2xl"></i>
+                            </div>
+                            <h3 class="font-bold text-sm md:text-base">يوتيوب</h3>
+                            <p class="text-xs text-gray-400 mt-1">قنوات مميزة</p>
+                        </div>
+                        <div class="glass-card rounded-2xl p-4 md:p-6 text-center">
+                            <div class="w-12 h-12 md:w-14 md:h-14 rounded-xl bg-facebook flex items-center justify-center mx-auto mb-2 md:mb-3">
+                                <i class="fab fa-facebook-f text-white text-xl md:text-2xl"></i>
+                            </div>
+                            <h3 class="font-bold text-sm md:text-base">فيسبوك</h3>
+                            <p class="text-xs text-gray-400 mt-1">صفحات نشطة</p>
+                        </div>
+                    </div>
+                    <div class="absolute -top-8 -right-8 w-32 h-32 md:w-40 md:h-40 bg-primary/20 rounded-full blur-3xl"></div>
+                    <div class="absolute -bottom-8 -left-8 w-32 h-32 md:w-40 md:h-40 bg-secondary/20 rounded-full blur-3xl"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-10 md:py-16 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass rounded-2xl md:rounded-3xl p-6 md:p-10 lg:p-12" data-aos="fade-up">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
+                    <div class="text-center" data-aos="fade-up" data-aos-delay="100">
+                        <div class="text-3xl md:text-4xl lg:text-5xl font-black stat-number mb-1 md:mb-2 counter" data-target="5000">0</div>
+                        <p class="text-gray-400 text-sm md:text-base font-medium">عميل سعيد</p>
+                    </div>
+                    <div class="text-center" data-aos="fade-up" data-aos-delay="200">
+                        <div class="text-3xl md:text-4xl lg:text-5xl font-black stat-number mb-1 md:mb-2 counter" data-target="12000">0</div>
+                        <p class="text-gray-400 text-sm md:text-base font-medium">حساب مُباع</p>
+                    </div>
+                    <div class="text-center" data-aos="fade-up" data-aos-delay="300">
+                        <div class="text-3xl md:text-4xl lg:text-5xl font-black stat-number mb-1 md:mb-2 counter" data-target="99">0</div>
+                        <p class="text-gray-400 text-sm md:text-base font-medium">% نسبة الرضا</p>
+                    </div>
+                    <div class="text-center" data-aos="fade-up" data-aos-delay="400">
+                        <div class="text-3xl md:text-4xl lg:text-5xl font-black stat-number mb-1 md:mb-2 counter" data-target="24">0</div>
+                        <p class="text-gray-400 text-sm md:text-base font-medium">ساعة دعم فني</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Accounts Section -->
+    <section id="accounts" class="py-16 md:py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8 md:mb-12" data-aos="fade-up">
+                <span class="inline-block px-3 py-1 md:px-4 md:py-2 rounded-full glass text-primary text-xs md:text-sm font-bold mb-3 md:mb-4">المتجر</span>
+                <h2 class="text-3xl md:text-4xl lg:text-5xl font-black font-tajawal mb-3 md:mb-4">
+                    حسابات <span class="gradient-text">جاهزة للبيع</span>
+                </h2>
+                <p class="text-gray-400 text-sm md:text-lg max-w-2xl mx-auto">
+                    اختر المنصة التي تريدها واشتري الحساب المناسب لك بكل سهولة وأمان
+                </p>
+            </div>
+
+            <!-- Filters -->
+            <div class="flex gap-2 md:gap-3 mb-8 md:mb-10 overflow-x-auto filters-scroll pb-2 px-1" data-aos="fade-up">
+                <button class="filter-btn active px-4 md:px-6 py-2 md:py-2.5 rounded-full border border-white/10 text-xs md:text-sm font-bold" data-filter="all">الكل</button>
+                <button class="filter-btn px-4 md:px-6 py-2 md:py-2.5 rounded-full border border-white/10 text-xs md:text-sm font-bold" data-filter="instagram">إنستقرام</button>
+                <button class="filter-btn px-4 md:px-6 py-2 md:py-2.5 rounded-full border border-white/10 text-xs md:text-sm font-bold" data-filter="tiktok">تيك توك</button>
+                <button class="filter-btn px-4 md:px-6 py-2 md:py-2.5 rounded-full border border-white/10 text-xs md:text-sm font-bold" data-filter="facebook">فيسبوك</button>
+                <button class="filter-btn px-4 md:px-6 py-2 md:py-2.5 rounded-full border border-white/10 text-xs md:text-sm font-bold" data-filter="youtube">يوتيوب</button>
+                <button class="filter-btn px-4 md:px-6 py-2 md:py-2.5 rounded-full border border-white/10 text-xs md:text-sm font-bold" data-filter="twitter">تويتر</button>
+                <button class="filter-btn px-4 md:px-6 py-2 md:py-2.5 rounded-full border border-white/10 text-xs md:text-sm font-bold" data-filter="snapchat">سناب شات</button>
+            </div>
+
+            <!-- Accounts Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6" id="accounts-grid">
+
+                <!-- Instagram Accounts -->
+                <div class="account-card glass-card rounded-2xl overflow-hidden relative" data-platform="instagram" data-aos="fade-up" data-aos-delay="50">
+                    <div class="platform-badge bg-instagram text-white">إنستقرام</div>
+                    <div class="h-40 md:h-48 bg-gradient-to-br from-pink-500/20 to-purple-600/20 flex items-center justify-center">
+                        <i class="fab fa-instagram text-5xl md:text-6xl text-pink-400"></i>
+                    </div>
+                    <div class="p-4 md:p-5">
+                        <div class="flex items-center gap-2 mb-3">
+                            <h3 class="font-bold text-base md:text-lg">حساب إنستقرام</h3>
+                            <i class="fas fa-check-circle verified-badge text-sm"></i>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="account-stat"><i class="fas fa-users text-pink-400 text-xs"></i> 50K متابع</span>
+                            <span class="account-stat"><i class="fas fa-calendar text-gray-400 text-xs"></i> 3 سنوات</span>
+                            <span class="account-stat"><i class="fas fa-fire text-orange-400 text-xs"></i> نشط</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="price-current text-xl md:text-2xl">$120</span>
+                            <button onclick="openOrderModal('حساب إنستقرام - 50K متابع', '$120')" class="btn-primary px-4 py-2 rounded-full text-white text-xs md:text-sm font-bold">
+                                اشتري الآن
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="account-card glass-card rounded-2xl overflow-hidden relative" data-platform="instagram" data-aos="fade-up" data-aos-delay="100">
+                    <div class="platform-badge bg-instagram text-white">إنستقرام</div>
+                    <div class="h-40 md:h-48 bg-gradient-to-br from-pink-500/20 to-purple-600/20 flex items-center justify-center">
+                        <i class="fab fa-instagram text-5xl md:text-6xl text-pink-400"></i>
+                    </div>
+                    <div class="p-4 md:p-5">
+                        <div class="flex items-center gap-2 mb-3">
+                            <h3 class="font-bold text-base md:text-lg">حساب إنستقرام</h3>
+                            <i class="fas fa-check-circle verified-badge text-sm"></i>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="account-stat"><i class="fas fa-users text-pink-400 text-xs"></i> 100K متابع</span>
+                            <span class="account-stat"><i class="fas fa-calendar text-gray-400 text-xs"></i> 5 سنوات</span>
+                            <span class="account-stat"><i class="fas fa-fire text-orange-400 text-xs"></i> نشط</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="price-current text-xl md:text-2xl">$220</span>
+                            <button onclick="openOrderModal('حساب إنستقرام - 100K متابع', '$220')" class="btn-primary px-4 py-2 rounded-full text-white text-xs md:text-sm font-bold">
+                                اشتري الآن
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="account-card glass-card rounded-2xl overflow-hidden relative" data-platform="instagram" data-aos="fade-up" data-aos-delay="150">
+                    <div class="platform-badge bg-instagram text-white">إنستقرام</div>
+                    <div class="h-40 md:h-48 bg-gradient-to-br from-pink-500/20 to-purple-600/20 flex items-center justify-center">
+                        <i class="fab fa-instagram text-5xl md:text-6xl text-pink-400"></i>
+                    </div>
+                    <div class="p-4 md:p-5">
+                        <div class="flex items-center gap-2 mb-3">
+                            <h3 class="font-bold text-base md:text-lg">حساب إنستقرام</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="account-stat"><i class="fas fa-users text-pink-400 text-xs"></i> 10K متابع</span>
+                            <span class="account-stat"><i class="fas fa-calendar text-gray-400 text-xs"></i> سنة</span>
+                            <span class="account-stat"><i class="fas fa-fire text-orange-400 text-xs"></i> نشط</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="price-current text-xl md:text-2xl">$45</span>
+                            <button onclick="openOrderModal('حساب إنستقرام - 10K متابع', '$45')" class="btn-primary px-4 py-2 rounded-full text-white text-xs md:text-sm font-bold">
+                                اشتري الآن
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TikTok Accounts -->
+                <div class="account-card glass-card rounded-2xl overflow-hidden relative" data-platform="tiktok" data-aos="fade-up" data-aos-delay="200">
+                    <div class="platform-badge bg-tiktok text-white border border-white/20">تيك توك</div>
+                    <div class="h-40 md:h-48 bg-gradient-to-br from-gray-800/40 to-black/40 flex items-center justify-center">
+                        <i class="fab fa-tiktok text-5xl md:text-6xl text-white"></i>
+                    </div>
+                    <div class="p-4 md:p-5">
+                        <div class="flex items-center gap-2 mb-3">
+                            <h3 class="font-bold text-base md:text-lg">حساب تيك توك</h3>
+                            <i class="fas fa-check-circle verified-badge text-sm"></i>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="account-stat"><i class="fas fa-users text-white text-xs"></i> 200K متابع</span>
+                            <span class="account-stat"><i class="fas fa-calendar text-gray-400 text-xs"></i> 2 سنة</span>
+                            <span class="account-stat"><i class="fas fa-fire text-orange-400 text-xs"></i> فيروسي</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="price-current text-xl md:text-2xl">$350</span>
+                            <button onclick="openOrderModal('حساب تيك توك - 200K متابع', '$350')" class="btn-primary px-4 py-2 rounded-full text-white text-xs md:text-sm font-bold">
+                                اشتري الآن
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="account-card glass-card rounded-2xl overflow-hidden relative" data-platform="tiktok" data-aos="fade-up" data-aos-delay="250">
+                    <div class="platform-badge bg-tiktok text-white border border-white/20">تيك توك</div>
+                    <div class="h-40 md:h-48 bg-gradient-to-br from-gray-800/40 to-black/40 flex items-center justify-center">
+                        <i class="fab fa-tiktok text-5xl md:text-6xl text-white"></i>
+                    </div>
+                    <div class="p-4 md:p-5">
+                        <div class="flex items-center gap-2 mb-3">
+                            <h3 class="font-bold text-base md:text-lg">حساب تيك توك</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="account-stat"><i class="fas fa-users text-white text-xs"></i> 50K متابع</span>
+                            <span class="account-stat"><i class="fas fa-calendar text-gray-400 text-xs"></i> سنة</span>
+                            <span class="account-stat"><i class="fas fa-fire text-orange-400 text-xs"></i> نشط</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="price-current text-xl md:text-2xl">$95</span>
+                            <button onclick="openOrderModal('حساب تيك توك - 50K متابع', '$95')" class="btn-primary px-4 py-2 rounded-full text-white text-xs md:text-sm font-bold">
+                                اشتري الآن
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="account-card glass-card rounded-2xl overflow-hidden relative" data-platform="tiktok" data-aos="fade-up" data-aos-delay="300">
+                    <div class="platform-badge new-badge text-white">جديد</div>
+                    <div class="platform-badge bg-tiktok text-white border border-white/20" style="top: 40px;">تيك توك</div>
+                    <div class="h-40 md:h-48 bg-gradient-to-br from-gray-800/40 to-black/40 flex items-center justify-center">
+                        <i class="fab fa-tiktok text-5xl md:text-6xl text-white"></i>
+                    </div>
+                    <div class="p-4 md:p-5">
+                        <div class="flex items-center gap-2 mb-3">
+                            <h3 class="font-bold text-base md:text-lg">حساب تيك توك</h3>
+                            <i class="fas fa-check-circle verified-badge text-sm"></i>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="account-stat"><i class="fas fa-users text-white text-xs"></i> 500K متابع</span>
+                            <span class="account-stat"><i class="fas fa-calendar text-gray-400 text-xs"></i> 3 سنوات</span>
+                            <span class="account-stat"><i class="fas fa-crown text-yellow-400 text-xs"></i> مميز</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="price-current text-xl md:text-2xl">$750</span>
+                            <button onclick="openOrderModal('حساب تيك توك - 500K متابع', '$750')" class="btn-primary px-4 py-2 rounded-full text-white text-xs md:text-sm font-bold">
+                                اشتري الآن
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Facebook Accounts -->
+                <div class="account-card glass-card rounded-2xl overflow-hidden relative" data-platform="facebook" data-aos="fade-up" data-aos-delay="350">
+                    <div class="platform-badge bg-facebook text-white">فيسبوك</div>
+                    <div class="h-40 md:h-48 bg-gradient-to-br from-blue-600/20 to-blue-800/20 flex items-center justify-center">
+                        <i class="fab fa-facebook-f text-5xl md:text-6xl text-blue-400"></i>
+                    </div>
+                    <div class="p-4 md:p-5">
+                        <div class="flex items-center gap-2 mb-3">
+                            <h3 class="font-bold text-base md:text-lg">صفحة فيسبوك</h3>
+                            <i class="fas fa-check-circle verified-badge text-sm"></i>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="account-stat"><i class="fas fa-users text-blue-400 text-xs"></i> 100K متابع</span>
+                            <span class="account-stat"><i class="fas fa-calendar text-gray-400 text-xs"></i> 4 سنوات</span>
+                            <span class="account-stat"><i class="fas fa-fire text-orange-400 text-xs"></i> نشطة</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="price-current text-xl md:text-2xl">$180</span>
+                            <button onclick="openOrderModal('صفحة فيسبوك - 100K متابع', '$180')" class="btn-primary px-4 py-2 rounded-full text-white text-xs md:text-sm font-bold">
+                                اشتري الآن
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="account-card glass-card rounded-2xl overflow-hidden relative" data-platform="facebook" data-aos="fade-up" data-aos-delay="400">
+                    <div class="platform-badge bg-facebook text-white">فيسبوك</div>
+                    <div class="h-40 md:h-48 bg-gradient-to-br from-blue-600/20 to-blue-800/20 flex items-center justify-center">
+                        <i class="fab fa-facebook-f text-5xl md:text-6xl text-blue-400"></i>
+                    </div>
+                    <div class="p-4 md:p-5">
+                        <div class="flex items-center gap-2 mb-3">
+                            <h3 class="font-bold text-base md:text-lg">صفحة فيسبوك</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="account-stat"><i class="fas fa-users text-blue-400 text-xs"></i> 25K متابع</span>
+                            <span class="account-stat"><i class="fas fa-calendar text-gray-400 text-xs"></i> 2 سنة</span>
+                            <span class="account-stat"><i class="fas fa-fire text-orange-400 text-xs"></i> نشطة</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="price-current text-xl md:text-2xl">$65</span>
+                            <button onclick="openOrderModal('صفحة فيسبوك - 25K متابع', '$65')" class="btn-primary px-4 py-2 rounded-full text-white text-xs md:text-sm font-bold">
+                                اشتري الآن
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- YouTube Accounts -->
+                <div class="account-card glass-card rounded-2xl overflow-hidden relative" data-platform="youtube" data-aos="fade-up" data-aos-delay="450">
+                    <div class="platform-badge bg-youtube text-white">يوتيوب</div>
+                    <div class="h-40 md:h-48 bg-gradient-to-br from-red-600/20 to-red-800/20 flex items-center justify-center">
+                        <i class="fab fa-youtube text-5xl md:text-6xl text-red-400"></i>
+                    </div>
+                    <div class="p-4 md:p-5">
+                        <div class="flex items-center gap-2 mb-3">
+                            <h3 class="font-bold text-base md:text-lg">قناة يوتيوب</h3>
+                            <i class="fas fa-check-circle verified-badge text-sm"></i>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="account-stat"><i class="fas fa-users text-red-400 text-xs"></i> 50K مشترك</span>
+                            <span class="account-stat"><i class="fas fa-eye text-gray-400 text-xs"></i> 2M مشاهدة</span>
+                            <span class="account-stat"><i class="fas fa-calendar text-gray-400 text-xs"></i> 3 سنوات</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="price-current text-xl md:text-2xl">$280</span>
+                            <button onclick="openOrderModal('قناة يوتيوب - 50K مشترك', '$280')" class="btn-primary px-4 py-2 rounded-full text-white text-xs md:text-sm font-bold">
+                                اشتري الآن
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="account-card glass-card rounded-2xl overflow-hidden relative" data-platform="youtube" data-aos="fade-up" data-aos-delay="500">
+                    <div class="platform-badge bg-youtube text-white">يوتيوب</div>
+                    <div class="h-40 md:h-48 bg-gradient-to-br from-red-600/20 to-red-800/20 flex items-center justify-center">
+                        <i class="fab fa-youtube text-5xl md:text-6xl text-red-400"></i>
+                    </div>
+                    <div class="p-4 md:p-5">
+                        <div class="flex items-center gap-2 mb-3">
+                            <h3 class="font-bold text-base md:text-lg">قناة يوتيوب</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="account-stat"><i class="fas fa-users text-red-400 text-xs"></i> 10K مشترك</span>
+                            <span class="account-stat"><i class="fas fa-eye text-gray-400 text-xs"></i> 500K مشاهدة</span>
+                            <span class="account-stat"><i class="fas fa-calendar text-gray-400 text-xs"></i> سنة</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="price-current text-xl md:text-2xl">$85</span>
+                            <button onclick="openOrderModal('قناة يوتيوب - 10K مشترك', '$85')" class="btn-primary px-4 py-2 rounded-full text-white text-xs md:text-sm font-bold">
+                                اشتري الآن
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Twitter Accounts -->
+                <div class="account-card glass-card rounded-2xl overflow-hidden relative" data-platform="twitter" data-aos="fade-up" data-aos-delay="550">
+                    <div class="platform-badge bg-twitter text-white">تويتر</div>
+                    <div class="h-40 md:h-48 bg-gradient-to-br from-sky-500/20 to-sky-700/20 flex items-center justify-center">
+                        <i class="fab fa-twitter text-5xl md:text-6xl text-sky-400"></i>
+                    </div>
+                    <div class="p-4 md:p-5">
+                        <div class="flex items-center gap-2 mb-3">
+                            <h3 class="font-bold text-base md:text-lg">حساب تويتر</h3>
+                            <i class="fas fa-check-circle verified-badge text-sm"></i>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="account-stat"><i class="fas fa-users text-sky-400 text-xs"></i> 75K متابع</span>
+                            <span class="account-stat"><i class="fas fa-calendar text-gray-400 text-xs"></i> 4 سنوات</span>
+                            <span class="account-stat"><i class="fas fa-fire text-orange-400 text-xs"></i> نشط</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="price-current text-xl md:text-2xl">$150</span>
+                            <button onclick="openOrderModal('حساب تويتر - 75K متابع', '$150')" class="btn-primary px-4 py-2 rounded-full text-white text-xs md:text-sm font-bold">
+                                اشتري الآن
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="account-card glass-card rounded-2xl overflow-hidden relative" data-platform="twitter" data-aos="fade-up" data-aos-delay="600">
+                    <div class="platform-badge bg-twitter text-white">تويتر</div>
+                    <div class="h-40 md:h-48 bg-gradient-to-br from-sky-500/20 to-sky-700/20 flex items-center justify-center">
+                        <i class="fab fa-twitter text-5xl md:text-6xl text-sky-400"></i>
+                    </div>
+                    <div class="p-4 md:p-5">
+                        <div class="flex items-center gap-2 mb-3">
+                            <h3 class="font-bold text-base md:text-lg">حساب تويتر</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="account-stat"><i class="fas fa-users text-sky-400 text-xs"></i> 20K متابع</span>
+                            <span class="account-stat"><i class="fas fa-calendar text-gray-400 text-xs"></i> 2 سنة</span>
+                            <span class="account-stat"><i class="fas fa-fire text-orange-400 text-xs"></i> نشط</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="price-current text-xl md:text-2xl">$55</span>
+                            <button onclick="openOrderModal('حساب تويتر - 20K متابع', '$55')" class="btn-primary px-4 py-2 rounded-full text-white text-xs md:text-sm font-bold">
+                                اشتري الآن
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Snapchat Accounts -->
+                <div class="account-card glass-card rounded-2xl overflow-hidden relative" data-platform="snapchat" data-aos="fade-up" data-aos-delay="650">
+                    <div class="platform-badge bg-snapchat text-black font-bold">سناب شات</div>
+                    <div class="h-40 md:h-48 bg-gradient-to-br from-yellow-400/20 to-yellow-600/20 flex items-center justify-center">
+                        <i class="fab fa-snapchat-ghost text-5xl md:text-6xl text-yellow-400"></i>
+                    </div>
+                    <div class="p-4 md:p-5">
+                        <div class="flex items-center gap-2 mb-3">
+                            <h3 class="font-bold text-base md:text-lg">حساب سناب شات</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="account-stat"><i class="fas fa-users text-yellow-400 text-xs"></i> 30K متابع</span>
+                            <span class="account-stat"><i class="fas fa-calendar text-gray-400 text-xs"></i> 2 سنة</span>
+                            <span class="account-stat"><i class="fas fa-fire text-orange-400 text-xs"></i> نشط</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="price-current text-xl md:text-2xl">$70</span>
+                            <button onclick="openOrderModal('حساب سناب شات - 30K متابع', '$70')" class="btn-primary px-4 py-2 rounded-full text-white text-xs md:text-sm font-bold">
+                                اشتري الآن
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="account-card glass-card rounded-2xl overflow-hidden relative" data-platform="snapchat" data-aos="fade-up" data-aos-delay="700">
+                    <div class="platform-badge new-badge text-white">جديد</div>
+                    <div class="platform-badge bg-snapchat text-black font-bold" style="top: 40px;">سناب شات</div>
+                    <div class="h-40 md:h-48 bg-gradient-to-br from-yellow-400/20 to-yellow-600/20 flex items-center justify-center">
+                        <i class="fab fa-snapchat-ghost text-5xl md:text-6xl text-yellow-400"></i>
+                    </div>
+                    <div class="p-4 md:p-5">
+                        <div class="flex items-center gap-2 mb-3">
+                            <h3 class="font-bold text-base md:text-lg">حساب سناب شات</h3>
+                            <i class="fas fa-check-circle verified-badge text-sm"></i>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="account-stat"><i class="fas fa-users text-yellow-400 text-xs"></i> 100K متابع</span>
+                            <span class="account-stat"><i class="fas fa-calendar text-gray-400 text-xs"></i> 3 سنوات</span>
+                            <span class="account-stat"><i class="fas fa-crown text-yellow-400 text-xs"></i> مميز</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="price-current text-xl md:text-2xl">$180</span>
+                            <button onclick="openOrderModal('حساب سناب شات - 100K متابع', '$180')" class="btn-primary px-4 py-2 rounded-full text-white text-xs md:text-sm font-bold">
+                                اشتري الآن
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider max-w-4xl mx-auto"></div>
+
+    <!-- Popular Section -->
+    <section id="popular" class="py-16 md:py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10 md:mb-16" data-aos="fade-up">
+                <span class="inline-block px-3 py-1 md:px-4 md:py-2 rounded-full glass text-accent text-xs md:text-sm font-bold mb-3 md:mb-4">الأكثر مبيعًا</span>
+                <h2 class="text-3xl md:text-4xl lg:text-5xl font-black font-tajawal mb-3 md:mb-4">
+                    حسابات <span class="gradient-text">الأكثر طلبًا</span>
+                </h2>
+                <p class="text-gray-400 text-sm md:text-lg max-w-2xl mx-auto">
+                    اختيارات عملائنا المفضلة التي حققت نتائج استثنائية
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                <div class="glass-card rounded-2xl overflow-hidden relative" data-aos="fade-up" data-aos-delay="100">
+                    <div class="absolute top-3 right-3 z-10 offer-badge text-white text-xs font-bold px-3 py-1 rounded-full">
+                        الأكثر مبيعًا
+                    </div>
+                    <div class="h-44 md:h-52 bg-gradient-to-br from-pink-500/20 to-purple-600/20 flex items-center justify-center relative">
+                        <i class="fab fa-instagram text-6xl md:text-7xl text-pink-400"></i>
+                    </div>
+                    <div class="p-4 md:p-6">
+                        <div class="flex items-center gap-2 mb-3">
+                            <h3 class="font-bold text-lg md:text-xl">حساب إنستقرام بريميوم</h3>
+                            <i class="fas fa-check-circle verified-badge"></i>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="account-stat"><i class="fas fa-users text-pink-400 text-xs"></i> 250K متابع</span>
+                            <span class="account-stat"><i class="fas fa-calendar text-gray-400 text-xs"></i> 5 سنوات</span>
+                            <span class="account-stat"><i class="fas fa-crown text-yellow-400 text-xs"></i> مميز</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-gray-500 line-through text-sm">$599</span>
+                                <span class="price-current text-2xl md:text-3xl mr-2">$450</span>
+                            </div>
+                            <button onclick="openOrderModal('حساب إنستقرام بريميوم - 250K', '$450')" class="btn-primary px-5 py-2.5 rounded-full text-white text-sm font-bold">
+                                اشتري الآن
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl overflow-hidden relative" data-aos="fade-up" data-aos-delay="200">
+                    <div class="absolute top-3 right-3 z-10 offer-badge text-white text-xs font-bold px-3 py-1 rounded-full">
+                        الأكثر مبيعًا
+                    </div>
+                    <div class="h-44 md:h-52 bg-gradient-to-br from-gray-800/30 to-black/30 flex items-center justify-center relative">
+                        <i class="fab fa-tiktok text-6xl md:text-7xl text-white"></i>
+                    </div>
+                    <div class="p-4 md:p-6">
+                        <div class="flex items-center gap-2 mb-3">
+                            <h3 class="font-bold text-lg md:text-xl">حساب تيك توك فيروسي</h3>
+                            <i class="fas fa-check-circle verified-badge"></i>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="account-stat"><i class="fas fa-users text-white text-xs"></i> 1M متابع</span>
+                            <span class="account-stat"><i class="fas fa-calendar text-gray-400 text-xs"></i> 3 سنوات</span>
+                            <span class="account-stat"><i class="fas fa-fire text-orange-400 text-xs"></i> فيروسي</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-gray-500 line-through text-sm">$1,500</span>
+                                <span class="price-current text-2xl md:text-3xl mr-2">$1,200</span>
+                            </div>
+                            <button onclick="openOrderModal('حساب تيك توك فيروسي - 1M', '$1,200')" class="btn-primary px-5 py-2.5 rounded-full text-white text-sm font-bold">
+                                اشتري الآن
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl overflow-hidden relative" data-aos="fade-up" data-aos-delay="300">
+                    <div class="absolute top-3 right-3 z-10 offer-badge text-white text-xs font-bold px-3 py-1 rounded-full">
+                        الأكثر مبيعًا
+                    </div>
+                    <div class="h-44 md:h-52 bg-gradient-to-br from-red-600/20 to-red-800/20 flex items-center justify-center relative">
+                        <i class="fab fa-youtube text-6xl md:text-7xl text-red-400"></i>
+                    </div>
+                    <div class="p-4 md:p-6">
+                        <div class="flex items-center gap-2 mb-3">
+                            <h3 class="font-bold text-lg md:text-xl">قناة يوتيوب ذهبية</h3>
+                            <i class="fas fa-check-circle verified-badge"></i>
+                        </div>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="account-stat"><i class="fas fa-users text-red-400 text-xs"></i> 200K مشترك</span>
+                            <span class="account-stat"><i class="fas fa-eye text-gray-400 text-xs"></i> 10M مشاهدة</span>
+                            <span class="account-stat"><i class="fas fa-calendar text-gray-400 text-xs"></i> 4 سنوات</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-gray-500 line-through text-sm">$899</span>
+                                <span class="price-current text-2xl md:text-3xl mr-2">$699</span>
+                            </div>
+                            <button onclick="openOrderModal('قناة يوتيوب ذهبية - 200K', '$699')" class="btn-primary px-5 py-2.5 rounded-full text-white text-sm font-bold">
+                                اشتري الآن
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Special Offers -->
+    <section id="offers" class="py-16 md:py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10 md:mb-16" data-aos="fade-up">
+                <span class="inline-block px-3 py-1 md:px-4 md:py-2 rounded-full glass text-red-400 text-xs md:text-sm font-bold mb-3 md:mb-4">عروض محدودة</span>
+                <h2 class="text-3xl md:text-4xl lg:text-5xl font-black font-tajawal mb-3 md:mb-4">
+                    عروض <span class="gradient-text">لا تُفوّت</span>
+                </h2>
+                <p class="text-gray-400 text-sm md:text-lg max-w-2xl mx-auto">
+                    خصومات حصرية لفترة محدودة على أفضل حساباتنا
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+                <div class="glass-card rounded-2xl md:rounded-3xl p-6 md:p-8 relative overflow-hidden" data-aos="fade-up" data-aos-delay="100">
+                    <div class="absolute -top-20 -right-20 w-60 h-60 bg-primary/10 rounded-full blur-3xl"></div>
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between mb-4 md:mb-6">
+                            <div class="offer-badge text-white text-xs md:text-sm font-bold px-3 md:px-4 py-1.5 md:py-2 rounded-full">
+                                خصم 40%
+                            </div>
+                            <span class="text-gray-400 text-xs md:text-sm">ينتهي خلال 3 أيام</span>
+                        </div>
+
+                        <div class="flex items-center gap-4 mb-4 md:mb-6">
+                            <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-instagram flex items-center justify-center shrink-0">
+                                <i class="fab fa-instagram text-white text-2xl md:text-3xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl md:text-2xl font-black">باقة إنستقرام الملكية</h3>
+                                <p class="text-gray-400 text-sm md:text-base">3 حسابات بسعر حساب واحد</p>
+                            </div>
+                        </div>
+
+                        <ul class="space-y-2 md:space-y-3 mb-6 md:mb-8">
+                            <li class="flex items-center gap-3 text-gray-300 text-sm md:text-base">
+                                <i class="fas fa-check-circle text-green-400 shrink-0"></i>
+                                حساب 100K متابع + موثق
+                            </li>
+                            <li class="flex items-center gap-3 text-gray-300 text-sm md:text-base">
+                                <i class="fas fa-check-circle text-green-400 shrink-0"></i>
+                                حساب 50K متابع + نشط
+                            </li>
+                            <li class="flex items-center gap-3 text-gray-300 text-sm md:text-base">
+                                <i class="fas fa-check-circle text-green-400 shrink-0"></i>
+                                حساب 25K متابع + جديد
+                            </li>
+                            <li class="flex items-center gap-3 text-gray-300 text-sm md:text-base">
+                                <i class="fas fa-check-circle text-green-400 shrink-0"></i>
+                                ضمان استبدال 60 يوم
+                            </li>
+                            <li class="flex items-center gap-3 text-gray-300 text-sm md:text-base">
+                                <i class="fas fa-check-circle text-green-400 shrink-0"></i>
+                                دعم فني مميز 24/7
+                            </li>
+                        </ul>
+
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <div>
+                                <span class="text-gray-500 line-through text-base md:text-lg">$450</span>
+                                <span class="price-current text-3xl md:text-4xl mr-2">$270</span>
+                            </div>
+                            <button onclick="openOrderModal('باقة إنستقرام الملكية - 3 حسابات', '$270')" class="btn-accent px-5 md:px-6 py-3 rounded-full text-white font-bold text-sm md:text-base w-full sm:w-auto text-center">
+                                احصل على العرض
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl md:rounded-3xl p-6 md:p-8 relative overflow-hidden" data-aos="fade-up" data-aos-delay="200">
+                    <div class="absolute -top-20 -left-20 w-60 h-60 bg-secondary/10 rounded-full blur-3xl"></div>
+                    <div class="relative z-10">
+                        <div class="flex items-center justify-between mb-4 md:mb-6">
+                            <div class="offer-badge text-white text-xs md:text-sm font-bold px-3 md:px-4 py-1.5 md:py-2 rounded-full">
+                                خصم 35%
+                            </div>
+                            <span class="text-gray-400 text-xs md:text-sm">ينتهي خلال 5 أيام</span>
+                        </div>
+
+                        <div class="flex items-center gap-4 mb-4 md:mb-6">
+                            <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-tiktok border border-white/20 flex items-center justify-center shrink-0">
+                                <i class="fab fa-tiktok text-white text-2xl md:text-3xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl md:text-2xl font-black">باقة تيك توك النارية</h3>
+                                <p class="text-gray-400 text-sm md:text-base">2 حساب فيروسي بسعر مغري</p>
+                            </div>
+                        </div>
+
+                        <ul class="space-y-2 md:space-y-3 mb-6 md:mb-8">
+                            <li class="flex items-center gap-3 text-gray-300 text-sm md:text-base">
+                                <i class="fas fa-check-circle text-green-400 shrink-0"></i>
+                                حساب 300K متابع + فيروسي
+                            </li>
+                            <li class="flex items-center gap-3 text-gray-300 text-sm md:text-base">
+                                <i class="fas fa-check-circle text-green-400 shrink-0"></i>
+                                حساب 100K متابع + نشط
+                            </li>
+                            <li class="flex items-center gap-3 text-gray-300 text-sm md:text-base">
+                                <i class="fas fa-check-circle text-green-400 shrink-0"></i>
+                                فيديوهات جاهزة للنشر
+                            </li>
+                            <li class="flex items-center gap-3 text-gray-300 text-sm md:text-base">
+                                <i class="fas fa-check-circle text-green-400 shrink-0"></i>
+                                ضمان استبدال 90 يوم
+                            </li>
+                            <li class="flex items-center gap-3 text-gray-300 text-sm md:text-base">
+                                <i class="fas fa-check-circle text-green-400 shrink-0"></i>
+                                استشارة نمو مجانية
+                            </li>
+                        </ul>
+
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <div>
+                                <span class="text-gray-500 line-through text-base md:text-lg">$800</span>
+                                <span class="price-current text-3xl md:text-4xl mr-2">$520</span>
+                            </div>
+                            <button onclick="openOrderModal('باقة تيك توك النارية - 2 حسابات', '$520')" class="btn-accent px-5 md:px-6 py-3 rounded-full text-white font-bold text-sm md:text-base w-full sm:w-auto text-center">
+                                احصل على العرض
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider max-w-4xl mx-auto"></div>
+
+    <!-- Testimonials -->
+    <section class="py-16 md:py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10 md:mb-16" data-aos="fade-up">
+                <span class="inline-block px-3 py-1 md:px-4 md:py-2 rounded-full glass text-green-400 text-xs md:text-sm font-bold mb-3 md:mb-4">آراء العملاء</span>
+                <h2 class="text-3xl md:text-4xl lg:text-5xl font-black font-tajawal mb-3 md:mb-4">
+                    ماذا يقول <span class="gradient-text">عملاؤنا</span> عنا؟
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+                <div class="testimonial-card rounded-2xl p-5 md:p-8" data-aos="fade-up" data-aos-delay="100">
+                    <div class="flex text-yellow-400 mb-3 md:mb-4 text-sm">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-gray-300 mb-4 md:mb-6 leading-relaxed text-sm md:text-base">
+                        "اشتريت حساب إنستقرام 100K والتسليم كان فوري! الحساب حقيقي والمتابعين فعلاً متفاعلين. أفضل متجر جربته."
+                    </p>
+                    <div class="flex items-center gap-3">
+                        <img src="https://i.pravatar.cc/150?img=11" alt="" class="w-10 h-10 md:w-12 md:h-12 rounded-full">
+                        <div>
+                            <h4 class="font-bold text-sm md:text-base">أحمد محمد</h4>
+                            <p class="text-xs md:text-sm text-gray-400">تاجر إلكتروني</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="testimonial-card rounded-2xl p-5 md:p-8" data-aos="fade-up" data-aos-delay="200">
+                    <div class="flex text-yellow-400 mb-3 md:mb-4 text-sm">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                    <p class="text-gray-300 mb-4 md:mb-6 leading-relaxed text-sm md:text-base">
+                        "باقة تيك توك النارية غيّرت حياتي! الحسابات فيروسية والتفاعل خرافي. الضمان 90 يوم يعطي راحة بال تامة."
+                    </p>
+                    <div class="flex items-center gap-3">
+                        <img src="https://i.pravatar.cc/150?img=5" alt="" class="w-10 h-10 md:w-12 md:h-12 rounded-full">
+                        <div>
+                            <h4 class="font-bold text-sm md:text-base">سارة عبدالله</h4>
+                            <p class="text-xs md:text-sm text-gray-400">مؤثرة محتوى</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="testimonial-card rounded-2xl p-5 md:p-8" data-aos="fade-up" data-aos-delay="300">
+                    <div class="flex text-yellow-400 mb-3 md:mb-4 text-sm">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <p class="text-gray-300 mb-4 md:mb-6 leading-relaxed text-sm md:text-base">
+                        "اشتريت قناة يوتيوب لشركتي والنتائج فاقت توقعاتي. الدعم الفني سريع والتسليم آمن. أنصح الجميع بالتعامل معهم."
+                    </p>
+                    <div class="flex items-center gap-3">
+                        <img src="https://i.pravatar.cc/150?img=8" alt="" class="w-10 h-10 md:w-12 md:h-12 rounded-full">
+                        <div>
+                            <h4 class="font-bold text-sm md:text-base">خالد العمري</h4>
+                            <p class="text-xs md:text-sm text-gray-400">مدير شركة</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-16 md:py-24 relative">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10 md:mb-16" data-aos="fade-up">
+                <span class="inline-block px-3 py-1 md:px-4 md:py-2 rounded-full glass text-primary text-xs md:text-sm font-bold mb-3 md:mb-4">الأسئلة الشائعة</span>
+                <h2 class="text-3xl md:text-4xl lg:text-5xl font-black font-tajawal mb-3 md:mb-4">
+                    كل ما تريد <span class="gradient-text">معرفته</span>
+                </h2>
+            </div>
+
+            <div class="glass rounded-2xl p-4 md:p-8" data-aos="fade-up">
+                <div class="faq-item py-4 md:py-6" onclick="toggleFaq(this)">
+                    <div class="flex items-center justify-between gap-4">
+                        <h3 class="text-base md:text-lg font-bold">هل الحسابات حقيقية أم وهمية؟</h3>
+                        <i class="fas fa-chevron-down text-primary faq-icon transition-transform duration-300 shrink-0"></i>
+                    </div>
+                    <div class="faq-answer text-gray-400 leading-relaxed text-sm md:text-base">
+                        جميع الحسابات التي نبيعها هي حسابات حقيقية ونشطة. نحن لا نبيع حسابات وهمية أو بوتات. كل حساب يأتي مع بياناته الكاملة ويمكنك تغيير كلمة المرور فور الشراء.
+                    </div>
+                </div>
+
+                <div class="faq-item py-4 md:py-6" onclick="toggleFaq(this)">
+                    <div class="flex items-center justify-between gap-4">
+                        <h3 class="text-base md:text-lg font-bold">كيف يتم تسليم الحساب بعد الشراء؟</h3>
+                        <i class="fas fa-chevron-down text-primary faq-icon transition-transform duration-300 shrink-0"></i>
+                    </div>
+                    <div class="faq-answer text-gray-400 leading-relaxed text-sm md:text-base">
+                        التسليم فوري عبر واتساب أو البريد الإلكتروني. ستحصل على: اسم المستخدم، كلمة المرور، البريد المرتبط (إن وجد)، ودليل تغيير البيانات لضمان أمانك الكامل.
+                    </div>
+                </div>
+
+                <div class="faq-item py-4 md:py-6" onclick="toggleFaq(this)">
+                    <div class="flex items-center justify-between gap-4">
+                        <h3 class="text-base md:text-lg font-bold">هل هناك ضمان على الحسابات؟</h3>
+                        <i class="fas fa-chevron-down text-primary faq-icon transition-transform duration-300 shrink-0"></i>
+                    </div>
+                    <div class="faq-answer text-gray-400 leading-relaxed text-sm md:text-base">
+                        نعم! نقدم ضمان استبدال مجاني يمتد من 30 إلى 90 يومًا حسب نوع الحساب. إذا واجهت أي مشكلة، نستبدل الحساب فورًا دون أي تكلفة إضافية.
+                    </div>
+                </div>
+
+                <div class="faq-item py-4 md:py-6" onclick="toggleFaq(this)">
+                    <div class="flex items-center justify-between gap-4">
+                        <h3 class="text-base md:text-lg font-bold">ما هي طرق الدفع المتاحة؟</h3>
+                        <i class="fas fa-chevron-down text-primary faq-icon transition-transform duration-300 shrink-0"></i>
+                    </div>
+                    <div class="faq-answer text-gray-400 leading-relaxed text-sm md:text-base">
+                        ندعم العديد من طرق الدفع: التحويل البنكي، باي بال، فودافون كاش، بنكك، وغيرها من وسائل الدفع الإلكتروني الشائعة في منطقتك.
+                    </div>
+                </div>
+
+                <div class="faq-item py-4 md:py-6" onclick="toggleFaq(this)">
+                    <div class="flex items-center justify-between gap-4">
+                        <h3 class="text-base md:text-lg font-bold">هل يمكنني تغيير بيانات الحساب بعد الشراء؟</h3>
+                        <i class="fas fa-chevron-down text-primary faq-icon transition-transform duration-300 shrink-0"></i>
+                    </div>
+                    <div class="faq-answer text-gray-400 leading-relaxed text-sm md:text-base">
+                        بالتأكيد! بعد الشراء، يصبح الحساب ملكك بالكامل. نوصي بتغيير كلمة المرور والبريد الإلكتروني فورًا. نرسل لك دليلًا تفصيليًا لكيفية تأمين الحساب.
+                    </div>
+                </div>
+
+                <div class="faq-item py-4 md:py-6" onclick="toggleFaq(this)">
+                    <div class="flex items-center justify-between gap-4">
+                        <h3 class="text-base md:text-lg font-bold">كيف يمكنني التواصل مع الدعم الفني؟</h3>
+                        <i class="fas fa-chevron-down text-primary faq-icon transition-transform duration-300 shrink-0"></i>
+                    </div>
+                    <div class="faq-answer text-gray-400 leading-relaxed text-sm md:text-base">
+                        فريق الدعم الفني متواجد 24/7 عبر واتساب. نرد على جميع الاستفسارات خلال ساعة في أغلب الأحيان. يمكنك أيضًا التواصل عبر البريد الإلكتروني.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-16 md:py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10 md:mb-16" data-aos="fade-up">
+                <span class="inline-block px-3 py-1 md:px-4 md:py-2 rounded-full glass text-accent text-xs md:text-sm font-bold mb-3 md:mb-4">تواصل معنا</span>
+                <h2 class="text-3xl md:text-4xl lg:text-5xl font-black font-tajawal mb-3 md:mb-4">
+                    نحن <span class="gradient-text">هنا</span> لمساعدتك
+                </h2>
+                <p class="text-gray-400 text-sm md:text-lg max-w-2xl mx-auto">
+                    فريقنا جاهز للرد على استفساراتك في أي وقت
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
+                <div class="glass rounded-2xl p-5 md:p-8" data-aos="fade-up">
+                    <h3 class="text-xl md:text-2xl font-bold mb-6 md:mb-8">معلومات التواصل</h3>
+
+                    <div class="space-y-3 md:space-y-4">
+                        <a href="https://wa.me/249902844751" target="_blank" class="flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-xl hover:bg-white/5 transition group">
+                            <div class="w-11 h-11 md:w-14 md:h-14 rounded-xl bg-green-500/20 flex items-center justify-center group-hover:bg-green-500/30 transition shrink-0">
+                                <i class="fab fa-whatsapp text-green-400 text-lg md:text-2xl"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-sm md:text-base">واتساب</h4>
+                                <p class="text-gray-400 text-xs md:text-sm truncate">+249 90 284 4751</p>
+                            </div>
+                        </a>
+
+                        <a href="mailto:mntsrzakyaldyn7@gmail.com" class="flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-xl hover:bg-white/5 transition group">
+                            <div class="w-11 h-11 md:w-14 md:h-14 rounded-xl bg-red-500/20 flex items-center justify-center group-hover:bg-red-500/30 transition shrink-0">
+                                <i class="fas fa-envelope text-red-400 text-lg md:text-2xl"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h4 class="font-bold text-sm md:text-base">البريد الإلكتروني</h4>
+                                <p class="text-gray-400 text-xs md:text-sm truncate">mntsrzakyaldyn7@gmail.com</p>
+                            </div>
+                        </a>
+
+                        <div class="flex items-center gap-3 md:gap-4 p-3 md:p-4 rounded-xl">
+                            <div class="w-11 h-11 md:w-14 md:h-14 rounded-xl bg-primary/20 flex items-center justify-center shrink-0">
+                                <i class="fas fa-clock text-primary text-lg md:text-2xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-sm md:text-base">مواعيد العمل</h4>
+                                <p class="text-gray-400 text-xs md:text-sm">24 ساعة / 7 أيام في الأسبوع</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 md:mt-8 pt-6 md:pt-8 border-t border-white/10">
+                        <h4 class="font-bold mb-3 md:mb-4 text-sm md:text-base">تابعنا على</h4>
+                        <div class="flex gap-3 md:gap-4">
+                            <a href="#" class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-facebook flex items-center justify-center hover:scale-110 transition">
+                                <i class="fab fa-facebook-f text-white text-sm md:text-base"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-instagram flex items-center justify-center hover:scale-110 transition">
+                                <i class="fab fa-instagram text-white text-sm md:text-base"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-twitter flex items-center justify-center hover:scale-110 transition">
+                                <i class="fab fa-twitter text-white text-sm md:text-base"></i>
+                            </a>
+                            <a href="#" class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-tiktok border border-white/20 flex items-center justify-center hover:scale-110 transition">
+                                <i class="fab fa-tiktok text-white text-sm md:text-base"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass rounded-2xl p-5 md:p-8" data-aos="fade-up" data-aos-delay="100">
+                    <h3 class="text-xl md:text-2xl font-bold mb-1">طلب سريع</h3>
+                    <p class="text-gray-400 mb-4 md:mb-6 text-sm md:text-base">املأ النموذج وسنرسل تفاصيل طلبك مباشرة إلى واتساب</p>
+
+                    <form id="quickOrderForm" onsubmit="sendToWhatsApp(event)" class="space-y-3 md:space-y-4">
+                        <div>
+                            <label class="block text-xs md:text-sm font-medium mb-1.5 md:mb-2">الاسم الكامل</label>
+                            <input type="text" id="customerName" required class="form-input w-full px-3 md:px-4 py-2.5 md:py-3 rounded-xl text-white placeholder-gray-500 text-sm md:text-base" placeholder="أدخل اسمك">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs md:text-sm font-medium mb-1.5 md:mb-2">رقم الهاتف</label>
+                            <input type="tel" id="customerPhone" required class="form-input w-full px-3 md:px-4 py-2.5 md:py-3 rounded-xl text-white placeholder-gray-500 text-sm md:text-base" placeholder="مثال: +249 90 000 0000">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs md:text-sm font-medium mb-1.5 md:mb-2">الحساب المطلوب</label>
+                            <select id="serviceSelect" required class="form-input w-full px-3 md:px-4 py-2.5 md:py-3 rounded-xl text-white text-sm md:text-base">
+                                <option value="">اختر الحساب</option>
+                                <option value="إنستقرام 50K متابع - $120">إنستقرام 50K متابع - $120</option>
+                                <option value="إنستقرام 100K متابع - $220">إنستقرام 100K متابع - $220</option>
+                                <option value="إنستقرام 10K متابع - $45">إنستقرام 10K متابع - $45</option>
+                                <option value="تيك توك 200K متابع - $350">تيك توك 200K متابع - $350</option>
+                                <option value="تيك توك 50K متابع - $95">تيك توك 50K متابع - $95</option>
+                                <option value="تيك توك 500K متابع - $750">تيك توك 500K متابع - $750</option>
+                                <option value="فيسبوك 100K متابع - $180">فيسبوك 100K متابع - $180</option>
+                                <option value="فيسبوك 25K متابع - $65">فيسبوك 25K متابع - $65</option>
+                                <option value="يوتيوب 50K مشترك - $280">يوتيوب 50K مشترك - $280</option>
+                                <option value="يوتيوب 10K مشترك - $85">يوتيوب 10K مشترك - $85</option>
+                                <option value="تويتر 75K متابع - $150">تويتر 75K متابع - $150</option>
+                                <option value="تويتر 20K متابع - $55">تويتر 20K متابع - $55</option>
+                                <option value="سناب شات 30K متابع - $70">سناب شات 30K متابع - $70</option>
+                                <option value="سناب شات 100K متابع - $180">سناب شات 100K متابع - $180</option>
+                                <option value="باقة إنستقرام الملكية - $270">باقة إنستقرام الملكية - $270</option>
+                                <option value="باقة تيك توك النارية - $520">باقة تيك توك النارية - $520</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs md:text-sm font-medium mb-1.5 md:mb-2">ملاحظات إضافية</label>
+                            <textarea id="notes" rows="3" class="form-input w-full px-3 md:px-4 py-2.5 md:py-3 rounded-xl text-white placeholder-gray-500 text-sm md:text-base" placeholder="أي تفاصيل إضافية..."></textarea>
+                        </div>
+
+                        <button type="submit" id="submitBtn" class="btn-primary w-full py-3 md:py-4 rounded-xl text-white font-bold text-sm md:text-lg flex items-center justify-center gap-2">
+                            <span id="btnText"><i class="fab fa-whatsapp"></i> إرسال الطلب عبر واتساب</span>
+                            <div id="btnSpinner" class="spinner hidden"></div>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="relative pt-16 md:pt-20 pb-6 md:pb-8">
+        <div class="section-divider max-w-4xl mx-auto mb-10 md:mb-16"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mb-10 md:mb-12">
+                <div class="col-span-2 md:col-span-1">
+                    <div class="flex items-center gap-2 md:gap-3 mb-3 md:mb-4">
+                        <div class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shrink-0">
+                            <i class="fas fa-store text-white text-sm md:text-base"></i>
+                        </div>
+                        <h3 class="text-lg md:text-xl font-bold gradient-text">مونتي ستور</h3>
+                    </div>
+                    <p class="text-gray-400 text-xs md:text-sm leading-relaxed">
+                        أكبر متجر عربي لبيع حسابات السوشيال ميديا. حسابات جاهزة، تسليم فوري، ضمان كامل.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold mb-3 md:mb-4 text-sm md:text-base">روابط سريعة</h4>
+                    <ul class="space-y-1.5 md:space-y-2">
+                        <li><a href="#home" class="text-gray-400 hover:text-white transition text-xs md:text-sm">الرئيسية</a></li>
+                        <li><a href="#accounts" class="text-gray-400 hover:text-white transition text-xs md:text-sm">الحسابات</a></li>
+                        <li><a href="#popular" class="text-gray-400 hover:text-white transition text-xs md:text-sm">الأكثر مبيعًا</a></li>
+                        <li><a href="#offers" class="text-gray-400 hover:text-white transition text-xs md:text-sm">العروض</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold mb-3 md:mb-4 text-sm md:text-base">المنصات</h4>
+                    <ul class="space-y-1.5 md:space-y-2">
+                        <li><a href="#accounts" class="text-gray-400 hover:text-white transition text-xs md:text-sm">إنستقرام</a></li>
+                        <li><a href="#accounts" class="text-gray-400 hover:text-white transition text-xs md:text-sm">تيك توك</a></li>
+                        <li><a href="#accounts" class="text-gray-400 hover:text-white transition text-xs md:text-sm">يوتيوب</a></li>
+                        <li><a href="#accounts" class="text-gray-400 hover:text-white transition text-xs md:text-sm">فيسبوك</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold mb-3 md:mb-4 text-sm md:text-base">تواصل معنا</h4>
+                    <ul class="space-y-1.5 md:space-y-2">
+                        <li class="flex items-center gap-2 text-gray-400 text-xs md:text-sm">
+                            <i class="fab fa-whatsapp text-green-400 text-xs"></i>
+                            +249 90 284 4751
+                        </li>
+                        <li class="flex items-center gap-2 text-gray-400 text-xs md:text-sm">
+                            <i class="fas fa-envelope text-red-400 text-xs"></i>
+                            mntsrzakyaldyn7@gmail.com
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-white/10 pt-6 md:pt-8 flex flex-col md:flex-row justify-between items-center gap-3 md:gap-4">
+                <p class="text-gray-500 text-xs md:text-sm text-center md:text-right">
+                    © 2026 مونتي ستور. جميع الحقوق محفوظة.
+                </p>
+                <div class="flex gap-3 md:gap-4">
+                    <a href="#" class="text-gray-500 hover:text-white transition text-xs md:text-sm">سياسة الخصوصية</a>
+                    <a href="#" class="text-gray-500 hover:text-white transition text-xs md:text-sm">شروط الاستخدام</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- WhatsApp Floating Button -->
+    <a href="https://wa.me/249902844751" target="_blank" class="whatsapp-float rounded-full bg-green-500 flex items-center justify-center text-white text-2xl md:text-3xl shadow-lg hover:scale-110 transition z-50" aria-label="واتساب">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- Order Modal -->
+    <div id="orderModal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-overlay absolute inset-0" onclick="closeOrderModal()"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-3 md:p-4">
+            <div class="modal-content glass rounded-2xl p-5 md:p-8 max-w-md w-full relative max-h-[90vh] overflow-y-auto">
+                <button onclick="closeOrderModal()" class="absolute top-3 left-3 md:top-4 md:left-4 text-gray-400 hover:text-white text-lg md:text-xl p-1" aria-label="إغلاق">
+                    <i class="fas fa-times"></i>
+                </button>
+
+                <h3 class="text-xl md:text-2xl font-bold mb-1 md:mb-2">تأكيد الطلب</h3>
+                <p class="text-gray-400 mb-4 md:mb-6 text-sm md:text-base">أكمل بياناتك لإرسال الطلب مباشرة عبر واتساب</p>
+
+                <form id="modalOrderForm" onsubmit="sendModalToWhatsApp(event)" class="space-y-3 md:space-y-4">
+                    <input type="hidden" id="modalServiceName">
+                    <input type="hidden" id="modalServicePrice">
+
+                    <div class="p-3 md:p-4 rounded-xl bg-white/5 mb-3 md:mb-4">
+                        <p class="text-xs md:text-sm text-gray-400">الحساب المختار:</p>
+                        <p class="font-bold text-base md:text-lg mt-1" id="displayServiceName"></p>
+                        <p class="text-accent font-bold text-sm md:text-base" id="displayServicePrice"></p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs md:text-sm font-medium mb-1.5">الاسم الكامل</label>
+                        <input type="text" id="modalCustomerName" required class="form-input w-full px-3 md:px-4 py-2.5 md:py-3 rounded-xl text-white placeholder-gray-500 text-sm md:text-base" placeholder="أدخل اسمك">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs md:text-sm font-medium mb-1.5">رقم الهاتف</label>
+                        <input type="tel" id="modalCustomerPhone" required class="form-input w-full px-3 md:px-4 py-2.5 md:py-3 rounded-xl text-white placeholder-gray-500 text-sm md:text-base" placeholder="مثال: +249 90 000 0000">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs md:text-sm font-medium mb-1.5">ملاحظات</label>
+                        <textarea id="modalNotes" rows="2" class="form-input w-full px-3 md:px-4 py-2.5 md:py-3 rounded-xl text-white placeholder-gray-500 text-sm md:text-base" placeholder="أي تفاصيل إضافية..."></textarea>
+                    </div>
+
+                    <button type="submit" id="modalSubmitBtn" class="btn-primary w-full py-3 rounded-xl text-white font-bold text-sm md:text-base flex items-center justify-center gap-2">
+                        <span id="modalBtnText"><i class="fab fa-whatsapp"></i> إرسال الطلب</span>
+                        <div id="modalBtnSpinner" class="spinner hidden"></div>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== TOAST NOTIFICATION ==========
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMessage.textContent = message;
+
+            if (type === 'success') {
+                toastIcon.className = 'fas fa-check-circle text-green-400 text-xl';
+            } else if (type === 'error') {
+                toastIcon.className = 'fas fa-exclamation-circle text-red-400 text-xl';
+            } else if (type === 'loading') {
+                toastIcon.className = 'fas fa-spinner fa-spin text-primary text-xl';
+            }
+
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 4000);
+        }
+
+        // ========== AUTH MODAL FUNCTIONS ==========
+        function openAuthModal(tab = 'login') {
+            const modal = document.getElementById('authModal');
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            switchAuthTab(tab);
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('authModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('authLoginForm');
+            const registerForm = document.getElementById('authRegisterForm');
+            const loginTab = document.getElementById('authLoginTab');
+            const registerTab = document.getElementById('authRegisterTab');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+                loginTab.classList.add('bg-primary', 'text-white');
+                loginTab.classList.remove('text-gray-400');
+                registerTab.classList.remove('bg-primary', 'text-white');
+                registerTab.classList.add('text-gray-400');
+            } else {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                registerTab.classList.add('bg-primary', 'text-white');
+                registerTab.classList.remove('text-gray-400');
+                loginTab.classList.remove('bg-primary', 'text-white');
+                loginTab.classList.add('text-gray-400');
+            }
+        }
+
+        // ========== AUTH FUNCTIONS ==========
+
+        // Handle Register
+        async function handleRegister(event) {
+            event.preventDefault();
+
+            const btn = document.getElementById('authRegisterBtn');
+            const btnText = document.getElementById('authRegisterBtnText');
+            const btnSpinner = document.getElementById('authRegisterSpinner');
+
+            btnText.classList.add('hidden');
+            btnSpinner.classList.remove('hidden');
+            btn.disabled = true;
+
+            const name = document.getElementById('authRegisterName').value;
+            const email = document.getElementById('authRegisterEmail').value;
+            const password = document.getElementById('authRegisterPassword').value;
+
+            try {
+                const userCredential = await window.firebaseCreateUser(
+                    window.firebaseAuth, 
+                    email, 
+                    password
+                );
+
+                // Update profile with name
+                await window.firebaseUpdateProfile(userCredential.user, {
+                    displayName: name
+                });
+
+                // Save user info to Firestore
+                await window.firebaseSetDoc(
+                    window.firebaseDoc(window.firebaseDb, 'users', userCredential.user.uid),
+                    {
+                        uid: userCredential.user.uid,
+                        name: name,
+                        email: email,
+                        createdAt: window.firebaseServerTimestamp()
+                    }
+                );
+
+                showToast('✅ تم إنشاء الحساب بنجاح!', 'success');
+                document.getElementById('authRegisterForm').reset();
+                closeAuthModal();
+
+            } catch (error) {
+                console.error('Register error:', error);
+                let message = 'حدث خطأ في إنشاء الحساب';
+
+                if (error.code === 'auth/email-already-in-use') {
+                    message = '⚠️ هذا البريد مستخدم بالفعل';
+                } else if (error.code === 'auth/invalid-email') {
+                    message = '⚠️ البريد الإلكتروني غير صالح';
+                } else if (error.code === 'auth/weak-password') {
+                    message = '⚠️ كلمة المرور ضعيفة (6 أحرف على الأقل)';
+                }
+
+                showToast(message, 'error');
+            } finally {
+                btnText.classList.remove('hidden');
+                btnSpinner.classList.add('hidden');
+                btn.disabled = false;
+            }
+        }
+
+        // Handle Login
+        async function handleLogin(event) {
+            event.preventDefault();
+
+            const btn = document.getElementById('authLoginBtn');
+            const btnText = document.getElementById('authLoginBtnText');
+            const btnSpinner = document.getElementById('authLoginSpinner');
+
+            btnText.classList.add('hidden');
+            btnSpinner.classList.remove('hidden');
+            btn.disabled = true;
+
+            const email = document.getElementById('authLoginEmail').value;
+            const password = document.getElementById('authLoginPassword').value;
+
+            try {
+                await window.firebaseSignIn(
+                    window.firebaseAuth, 
+                    email, 
+                    password
+                );
+
+                showToast('✅ تم تسجيل الدخول بنجاح!', 'success');
+                document.getElementById('authLoginForm').reset();
+                closeAuthModal();
+
+            } catch (error) {
+                console.error('Login error:', error);
+                let message = 'حدث خطأ في تسجيل الدخول';
+
+                if (error.code === 'auth/user-not-found') {
+                    message = '⚠️ الحساب غير موجود';
+                } else if (error.code === 'auth/wrong-password') {
+                    message = '⚠️ كلمة المرور غير صحيحة';
+                } else if (error.code === 'auth/invalid-email') {
+                    message = '⚠️ البريد الإلكتروني غير صالح';
+                } else if (error.code === 'auth/invalid-credential') {
+                    message = '⚠️ البريد أو كلمة المرور غير صحيحة';
+                }
+
+                showToast(message, 'error');
+            } finally {
+                btnText.classList.remove('hidden');
+                btnSpinner.classList.add('hidden');
+                btn.disabled = false;
+            }
+        }
+
+        // Sign in with Google
+        async function signInWithGoogle() {
+            try {
+                const result = await window.firebaseSignInPopup(
+                    window.firebaseAuth, 
+                    window.firebaseGoogleProvider
+                );
+
+                // Save user to Firestore
+                await window.firebaseSetDoc(
+                    window.firebaseDoc(window.firebaseDb, 'users', result.user.uid),
+                    {
+                        uid: result.user.uid,
+                        name: result.user.displayName,
+                        email: result.user.email,
+                        photoURL: result.user.photoURL,
+                        provider: 'google',
+                        lastLogin: window.firebaseServerTimestamp()
+                    },
+                    { merge: true }
+                );
+
+                showToast('✅ تم تسجيل الدخول بـ Google!', 'success');
+                closeAuthModal();
+
+            } catch (error) {
+                console.error('Google sign in error:', error);
+                showToast('⚠️ فشل تسجيل الدخول بـ Google', 'error');
+            }
+        }
+
+        // Sign in with Facebook
+        async function signInWithFacebook() {
+            try {
+                const result = await window.firebaseSignInPopup(
+                    window.firebaseAuth, 
+                    window.firebaseFacebookProvider
+                );
+
+                await window.firebaseSetDoc(
+                    window.firebaseDoc(window.firebaseDb, 'users', result.user.uid),
+                    {
+                        uid: result.user.uid,
+                        name: result.user.displayName,
+                        email: result.user.email,
+                        photoURL: result.user.photoURL,
+                        provider: 'facebook',
+                        lastLogin: window.firebaseServerTimestamp()
+                    },
+                    { merge: true }
+                );
+
+                showToast('✅ تم تسجيل الدخول بـ Facebook!', 'success');
+                closeAuthModal();
+
+            } catch (error) {
+                console.error('Facebook sign in error:', error);
+                showToast('⚠️ فشل تسجيل الدخول بـ Facebook', 'error');
+            }
+        }
+
+        // Handle Logout
+        async function handleLogout() {
+            try {
+                await window.firebaseSignOut(window.firebaseAuth);
+                showToast('✅ تم تسجيل الخروج', 'success');
+            } catch (error) {
+                console.error('Logout error:', error);
+                showToast('⚠️ حدث خطأ في تسجيل الخروج', 'error');
+            }
+        }
+
+        // Listen to auth state changes
+        window.firebaseOnAuthStateChanged(window.firebaseAuth, (user) => {
+            const navAuthButtons = document.getElementById('navAuthButtons');
+            const navUserInfo = document.getElementById('navUserInfo');
+            const mobileAuthButtons = document.getElementById('mobileAuthButtons');
+            const mobileUserInfo = document.getElementById('mobileUserInfo');
+
+            if (user) {
+                // User is signed in
+                console.log('User logged in:', user.email);
+
+                // Desktop nav
+                navAuthButtons.classList.add('hidden');
+                navAuthButtons.classList.remove('flex');
+                navUserInfo.classList.remove('hidden');
+                navUserInfo.classList.add('flex');
+
+                // Mobile menu
+                mobileAuthButtons.classList.add('hidden');
+                mobileUserInfo.classList.remove('hidden');
+
+                // Update user info
+                const displayName = user.displayName || 'مستخدم';
+                const email = user.email || '';
+                const initial = displayName.charAt(0).toUpperCase();
+
+                document.getElementById('navUserName').textContent = displayName;
+                document.getElementById('navUserEmail').textContent = email;
+                document.getElementById('navUserAvatar').textContent = initial;
+
+                document.getElementById('mobileUserName').textContent = displayName;
+                document.getElementById('mobileUserEmail').textContent = email;
+                document.getElementById('mobileUserAvatar').textContent = initial;
+
+            } else {
+                // User is signed out
+                console.log('User logged out');
+
+                // Desktop nav
+                navAuthButtons.classList.remove('hidden');
+                navAuthButtons.classList.add('flex');
+                navUserInfo.classList.add('hidden');
+                navUserInfo.classList.remove('flex');
+
+                // Mobile menu
+                mobileAuthButtons.classList.remove('hidden');
+                mobileUserInfo.classList.add('hidden');
+            }
+        });
+
+        // ========== AOS ANIMATION ==========
+        AOS.init({
+            duration: 700,
+            once: true,
+            offset: 80,
+            disable: window.innerWidth < 640 ? true : false
+        });
+
+        // ========== PARTICLES ==========
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const particleCount = window.innerWidth < 768 ? 15 : 25;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 18 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 12) + 's';
+                particle.style.opacity = Math.random() * 0.4 + 0.2;
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        // ========== COUNTER ANIMATION ==========
+        function animateCounters() {
+            const counters = document.querySelectorAll('.counter');
+
+            counters.forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-target'));
+                const duration = 2000;
+                const step = target / (duration / 16);
+                let current = 0;
+
+                const updateCounter = () => {
+                    current += step;
+                    if (current < target) {
+                        counter.textContent = Math.floor(current).toLocaleString();
+                        requestAnimationFrame(updateCounter);
+                    } else {
+                        counter.textContent = target.toLocaleString();
+                    }
+                };
+
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            updateCounter();
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.5 });
+
+                observer.observe(counter);
+            });
+        }
+        animateCounters();
+
+        // ========== MOBILE MENU ==========
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const closeMenuBtn = document.getElementById('close-menu');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        function openMobileMenu() {
+            mobileMenu.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMobileMenu() {
+            mobileMenu.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        mobileMenuBtn.addEventListener('click', openMobileMenu);
+        closeMenuBtn.addEventListener('click', closeMobileMenu);
+
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', closeMobileMenu);
+        });
+
+        // ========== NAVBAR SCROLL ==========
+        const navbar = document.getElementById('navbar');
+        let lastScroll = 0;
+
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+
+            if (currentScroll > 80) {
+                navbar.style.background = 'rgba(15, 23, 42, 0.95)';
+                navbar.style.backdropFilter = 'blur(20px)';
+            } else {
+                navbar.style.background = 'rgba(30, 41, 59, 0.75)';
+            }
+
+            lastScroll = currentScroll;
+        });
+
+        // ========== FAQ TOGGLE ==========
+        function toggleFaq(element) {
+            const allFaqs = document.querySelectorAll('.faq-item');
+            allFaqs.forEach(faq => {
+                if (faq !== element) {
+                    faq.classList.remove('active');
+                }
+            });
+            element.classList.toggle('active');
+        }
+
+        // ========== FILTER ACCOUNTS ==========
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const accountCards = document.querySelectorAll('.account-card');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const filter = btn.getAttribute('data-filter');
+
+                accountCards.forEach(card => {
+                    if (filter === 'all' || card.getAttribute('data-platform') === filter) {
+                        card.style.display = 'block';
+                        setTimeout(() => {
+                            card.style.opacity = '1';
+                            card.style.transform = 'scale(1)';
+                        }, 50);
+                    } else {
+                        card.style.opacity = '0';
+                        card.style.transform = 'scale(0.95)';
+                        setTimeout(() => {
+                            card.style.display = 'none';
+                        }, 300);
+                    }
+                });
+            });
+        });
+
+        // ========== ORDER MODAL ==========
+        function openOrderModal(serviceName, price) {
+            document.getElementById('modalServiceName').value = serviceName;
+            document.getElementById('modalServicePrice').value = price;
+            document.getElementById('displayServiceName').textContent = serviceName;
+            document.getElementById('displayServicePrice').textContent = price;
+            document.getElementById('orderModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeOrderModal() {
+            document.getElementById('orderModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // ========== SEND ORDER TO WHATSAPP + FIREBASE ==========
+        async function sendToWhatsApp(event) {
+            event.preventDefault();
+
+            const btn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            const btnSpinner = document.getElementById('btnSpinner');
+
+            btnText.classList.add('hidden');
+            btnSpinner.classList.remove('hidden');
+            btn.disabled = true;
+
+            const name = document.getElementById('customerName').value;
+            const phone = document.getElementById('customerPhone').value;
+            const service = document.getElementById('serviceSelect').value;
+            const notes = document.getElementById('notes').value;
+
+            try {
+                let orderId = 'N/A';
+
+                // Save to Firebase Firestore
+                if (window.firebaseDb && window.firebaseAddDoc && window.firebaseCollection && window.firebaseServerTimestamp) {
+                    const docRef = await window.firebaseAddDoc(
+                        window.firebaseCollection(window.firebaseDb, 'orders'),
+                        {
+                            name: name,
+                            phone: phone,
+                            service: service,
+                            notes: notes || '',
+                            status: 'جديد',
+                            source: 'website_quick_form',
+                            timestamp: window.firebaseServerTimestamp()
+                        }
+                    );
+                    orderId = docRef.id;
+                    console.log('✅ Order saved to Firebase! ID:', orderId);
+                }
+
+                // Send WhatsApp message
+                const message = `*طلب جديد من موقع مونتي ستور*%0A%0A` +
+                               `*رقم الطلب:* ${orderId}%0A` +
+                               `*الاسم:* ${name}%0A` +
+                               `*رقم الهاتف:* ${phone}%0A` +
+                               `*الحساب المطلوب:* ${service}%0A` +
+                               `*ملاحظات:* ${notes || 'لا يوجد'}%0A%0A` +
+                               `*الحالة:* جديد ⏳`;
+
+                window.open(`https://wa.me/249902844751?text=${message}`, '_blank');
+                showToast('✅ تم إرسال طلبك بنجاح!', 'success');
+                document.getElementById('quickOrderForm').reset();
+
+            } catch (error) {
+                console.error('❌ Error:', error);
+                showToast('⚠️ حدث خطأ، يرجى المحاولة مرة أخرى', 'error');
+            } finally {
+                btnText.classList.remove('hidden');
+                btnSpinner.classList.add('hidden');
+                btn.disabled = false;
+            }
+        }
+
+        async function sendModalToWhatsApp(event) {
+            event.preventDefault();
+
+            const btn = document.getElementById('modalSubmitBtn');
+            const btnText = document.getElementById('modalBtnText');
+            const btnSpinner = document.getElementById('modalBtnSpinner');
+
+            btnText.classList.add('hidden');
+            btnSpinner.classList.remove('hidden');
+            btn.disabled = true;
+
+            const name = document.getElementById('modalCustomerName').value;
+            const phone = document.getElementById('modalCustomerPhone').value;
+            const service = document.getElementById('modalServiceName').value;
+            const price = document.getElementById('modalServicePrice').value;
+            const notes = document.getElementById('modalNotes').value;
+
+            try {
+                let orderId = 'N/A';
+
+                // Save to Firebase Firestore
+                if (window.firebaseDb && window.firebaseAddDoc && window.firebaseCollection && window.firebaseServerTimestamp) {
+                    const docRef = await window.firebaseAddDoc(
+                        window.firebaseCollection(window.firebaseDb, 'orders'),
+                        {
+                            name: name,
+                            phone: phone,
+                            service: service,
+                            price: price,
+                            notes: notes || '',
+                            status: 'جديد',
+                            source: 'website_modal',
+                            timestamp: window.firebaseServerTimestamp()
+                        }
+                    );
+                    orderId = docRef.id;
+                }
+
+                // Send WhatsApp message
+                const message = `*طلب جديد من موقع مونتي ستور*%0A%0A` +
+                               `*رقم الطلب:* ${orderId}%0A` +
+                               `*الاسم:* ${name}%0A` +
+                               `*رقم الهاتف:* ${phone}%0A` +
+                               `*الحساب:* ${service}%0A` +
+                               `*السعر:* ${price}%0A` +
+                               `*ملاحظات:* ${notes || 'لا يوجد'}%0A%0A` +
+                               `*الحالة:* جديد ⏳`;
+
+                window.open(`https://wa.me/249902844751?text=${message}`, '_blank');
+                showToast('✅ تم إرسال طلبك بنجاح!', 'success');
+                closeOrderModal();
+
+            } catch (error) {
+                console.error('❌ Error:', error);
+                showToast('⚠️ حدث خطأ، يرجى المحاولة مرة أخرى', 'error');
+            } finally {
+                btnText.classList.remove('hidden');
+                btnSpinner.classList.add('hidden');
+                btn.disabled = false;
+            }
+        }
+
+        // ========== SMOOTH SCROLL ==========
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    const offset = 80;
+                    const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - offset;
+                    window.scrollTo({
+                        top: targetPosition,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // ========== KEYBOARD SHORTCUTS ==========
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeOrderModal();
+                closeAuthModal();
+                closeMobileMenu();
+            }
+        });
+    </script>
+</body>
+</html>
